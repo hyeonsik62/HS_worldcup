@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>노래 이상형 월드컵</title>
+  <style>
+    :root {
+      --bg: #191716;
+      --surface: #221f1d;
+      --surface-2: #2c2825;
+      --border: #3d3733;
+      --text: #f3eee9;
+      --muted: #b0a69d;
+      --accent: #c19a6b;
+      --accent-soft: #cfb095;
+      --ok: #68b684;
+      --warn: #e0a458;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: radial-gradient(circle at 50% 0%, #2c2520 0%, var(--bg) 58%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 18px 52px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select, button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover, select:hover {
+      border-color: var(--accent);
+      background: #35302c;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #191716;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    button.primary:hover {
+      background: var(--accent-soft);
+    }
+
+    .status-bar {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .round-badge {
+      font-weight: 700;
+      color: var(--accent-soft);
+      font-size: 1.06rem;
+    }
+
+    .progress-wrap {
+      flex: 1 1 240px;
+      max-width: 420px;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-soft));
+      transition: width 0.25s ease;
+    }
+
+    .arena {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      position: relative;
+    }
+
+    .vs-pill {
+      position: absolute;
+      left: 50%;
+      top: 170px;
+      transform: translate(-50%, -50%);
+      z-index: 4;
+      background: var(--bg);
+      border: 2px solid var(--accent);
+      color: var(--accent-soft);
+      font-weight: 800;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      pointer-events: none;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .player-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0d0c0b;
+    }
+
+    .player-box iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .thumb-layer {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .thumb-layer img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.58);
+      transition: transform 0.25s ease, filter 0.25s ease;
+    }
+
+    .thumb-layer:hover img {
+      transform: scale(1.03);
+      filter: brightness(0.72);
+    }
+
+    .play-overlay {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .play-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 999px;
+      background: rgba(25, 23, 22, 0.88);
+      border: 2px solid var(--accent-soft);
+      display: grid;
+      place-items: center;
+      color: var(--accent-soft);
+      font-size: 1.5rem;
+    }
+
+    .play-caption {
+      font-size: 0.82rem;
+      color: var(--text);
+      background: rgba(25, 23, 22, 0.82);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(207, 176, 149, 0.35);
+    }
+
+    .fallback-box {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .song-title {
+      margin: 0;
+      font-size: 1.05rem;
+      line-height: 1.42;
+      word-break: break-word;
+    }
+
+    .card-actions {
+      margin-top: auto;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .pick-btn {
+      flex: 1 1 160px;
+      padding: 11px 14px;
+      font-weight: 700;
+      background: var(--accent);
+      color: #191716;
+      border-color: var(--accent);
+    }
+
+    .pick-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    .mini-btn, .ext-link {
+      color: var(--muted);
+      background: var(--surface-2);
+      font-size: 0.84rem;
+      text-decoration: none;
+      padding: 10px 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover, .ext-link:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .winner-panel {
+      margin-top: 24px;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: 18px;
+      padding: 28px 22px;
+      text-align: center;
+      display: none;
+    }
+
+    .winner-panel.active {
+      display: block;
+    }
+
+    .winner-player {
+      max-width: 680px;
+      margin: 18px auto 20px;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #0d0c0b;
+    }
+
+    .winner-player iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .notice-bar {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 0.83rem;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    dialog {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      max-width: 740px;
+      width: calc(100% - 32px);
+      max-height: 80vh;
+      overflow: auto;
+    }
+
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.72);
+    }
+
+    .history-round {
+      margin-bottom: 16px;
+    }
+
+    .history-round h4 {
+      margin: 0 0 8px;
+      color: var(--accent-soft);
+    }
+
+    .history-item {
+      font-size: 0.9rem;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      margin-bottom: 6px;
+    }
+
+    .history-item strong {
+      color: var(--ok);
+    }
+
+    @media (max-width: 820px) {
+      .arena {
+        grid-template-columns: 1fr;
+      }
+      .vs-pill {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>노래 이상형 월드컵</h1>
+        <p id="poolInfo">총 104곡 등록됨 · 단축키: 1(좌측 선택), 2(우측 선택), R(새로 시작)</p>
+      </div>
+      <div class="controls">
+        <select id="roundSelect" aria-label="라운드 선택">
+          <option value="64" selected>64강</option>
+          <option value="32">32강</option>
+          <option value="16">16강</option>
+          <option value="8">8강</option>
+          <option value="4">4강</option>
+          <option value="2">결승</option>
+        </select>
+        <button id="restartBtn" class="primary">새로 시작</button>
+        <button id="historyBtn">대진 기록</button>
+      </div>
+    </header>
+
+    <section class="status-bar" id="statusBar">
+      <div>
+        <div class="round-badge" id="roundLabel">64강</div>
+        <div id="matchLabel" style="color: var(--muted); font-size: 0.9rem;">매치 1 / 32</div>
+      </div>
+      <div class="progress-wrap">
+        <div style="display:flex; justify-content:space-between; font-size:0.84rem; color:var(--muted);">
+          <span>진행률</span>
+          <span id="progressText">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </section>
+
+    <main class="arena" id="arena">
+      <div class="vs-pill">VS</div>
+      <article class="card" id="cardLeft">
+        <div class="player-box" id="playerLeft"></div>
+        <div class="card-body">
+          <h2 class="song-title" id="titleLeft">-</h2>
+          <div class="card-actions">
+            <button class="pick-btn" id="pickLeft">이 노래 선택 (1)</button>
+            <button class="mini-btn" id="retryLeft" type="button">플레이어 전환</button>
+            <a class="ext-link" id="linkLeft" href="#" target="_blank" rel="noopener noreferrer">유튜브</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" id="cardRight">
+        <div class="player-box" id="playerRight"></div>
+        <div class="card-body">
+          <h2 class="song-title" id="titleRight">-</h2>
+          <div class="card-actions">
+            <button class="pick-btn" id="pickRight">이 노래 선택 (2)</button>
+            <button class="mini-btn" id="retryRight" type="button">플레이어 전환</button>
+            <a class="ext-link" id="linkRight" href="#" target="_blank" rel="noopener noreferrer">유튜브</a>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <section class="winner-panel" id="winnerPanel">
+      <div style="color: var(--accent-soft); font-weight: 700;">최종 우승</div>
+      <h2 id="winnerTitle" style="margin: 8px 0 0; font-size: 1.7rem;">-</h2>
+      <div class="winner-player" id="winnerPlayer"></div>
+      <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+        <button class="primary" id="winnerRestartBtn">다시 하기</button>
+        <a class="ext-link" id="winnerLink" href="#" target="_blank" rel="noopener noreferrer">유튜브에서 보기</a>
+      </div>
+    </section>
+
+    <div class="notice-bar">
+      <div>썸네일을 눌러 재생을 시작하고, YouTube에서 "동영상 플레이 구성 오류"가 뜨면 <strong>플레이어 전환</strong>(표준/노쿠키 전환) 또는 <strong>유튜브</strong> 버튼으로 바로 여세요.</div>
+      <div id="lastWinnerHint"></div>
+    </div>
+  </div>
+
+  <dialog id="historyDialog">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="margin:0;">대진 기록</h3>
+      <button id="closeHistoryBtn">닫기</button>
+    </div>
+    <div id="historyContent"></div>
+  </dialog>
+
+  <script>
+    const SONGS = [
+      {
+            "title": "우타다 히카루 - michi(道)",
+            "url": "https://www.youtube.com/watch?v=WFzJKBJQlDQ&list=RDWFzJKBJQlDQ&start_radio=1"
+      },
+      {
+            "title": "Alexander Jean - Whiskey and Morphine",
+            "url": "https://www.youtube.com/watch?v=v_GnmWb5YCs&list=RDv_GnmWb5YCs&start_radio=1"
+      },
+      {
+            "title": "한국사람 (KOREAN) - 자살소년",
+            "url": "https://www.youtube.com/watch?v=ZnEorrqUPME"
+      },
+      {
+            "title": "ABIR - Tango",
+            "url": "https://www.youtube.com/watch?v=BynCGEsQJOk"
+      },
+      {
+            "title": "우이공선(ういこうせん) - 시구레 우이",
+            "url": "https://www.youtube.com/watch?v=iFMCKsDsY6k&list=RDMMiFMCKsDsY6k&start_radio=1"
+      },
+      {
+            "title": "lobonabeat! - dAsh!",
+            "url": "https://www.youtube.com/watch?v=J-1H1bR8YVA&list=RDJ-1H1bR8YVA&start_radio=1"
+      },
+      {
+            "title": "unofficialboyy - Red Wine (Feat.Gist)",
+            "url": "https://www.youtube.com/watch?v=jY2LGwg1w24"
+      },
+      {
+            "title": "오왼 (Owen) - City",
+            "url": "https://www.youtube.com/watch?v=wlM4JFUqLTE"
+      },
+      {
+            "title": "[M/V] B-Free, Hukky Shibaseki - INDO",
+            "url": "https://www.youtube.com/watch?v=jFwo4fJ3NKk"
+      },
+      {
+            "title": "앳하트 - Plot Twist",
+            "url": "https://www.youtube.com/watch?v=74Kv5W9c8dE&list=RD74Kv5W9c8dE&start_radio=1"
+      },
+      {
+            "title": "윤상 - 날 위로하려거든",
+            "url": "https://www.youtube.com/watch?v=PN8l5KISn9E&list=RDPN8l5KISn9E&start_radio=1"
+      },
+      {
+            "title": "25 (Feat. YANGHONGWON) (25 (Feat. 양홍원))",
+            "url": "https://www.youtube.com/watch?v=1JS5Td0MeNE&list=RD1JS5Td0MeNE&start_radio=1"
+      },
+      {
+            "title": "절대적대완전싫어",
+            "url": "https://youtu.be/BJwyBTEcyfU?si=g925x5gXbiT9uZ1i"
+      },
+      {
+            "title": "벚꽃, 너, 그리고 나(サクラキミワタシ)ㅣ아카네 리제(Akane Lize)",
+            "url": "https://www.youtube.com/watch?v=f3bB5GgEZxw&list=RDf3bB5GgEZxw&start_radio=1"
+      },
+      {
+            "title": "요루시카 - 맑은 날",
+            "url": "https://www.youtube.com/watch?v=8ITCOnbzaXo?si=loxARHO1BGD8L4FJ"
+      },
+      {
+            "title": "Kei(케이) - The Endless Call",
+            "url": "https://www.youtube.com/watch?v=NpMSMXJ6wCc"
+      },
+      {
+            "title": "요루시카 - 꼭두서니(Akane, Madder)",
+            "url": "https://www.youtube.com/watch?v=9bMaxf2xb3k&list=RD9bMaxf2xb3k&start_radio=1"
+      },
+      {
+            "title": "Haraboji & Aboji - PM Kenobi",
+            "url": "https://www.youtube.com/watch?v=19Cr0wFE_T8"
+      },
+      {
+            "title": "mgk - my ex's best friend 외 2곡",
+            "url": "https://www.youtube.com/watch?v=Knj6hqK47BE"
+      },
+      {
+            "title": "Justin Bieber - Beauty And A Beat",
+            "url": "https://www.youtube.com/watch?v=Ys7-6_t7OEQ"
+      },
+      {
+            "title": "저스트뮤직(JUSTMUSIC) - 파급효과",
+            "url": "https://www.youtube.com/watch?v=nVY5KMAZoPU&list=RDnVY5KMAZoPU&start_radio=1"
+      },
+      {
+            "title": "언텔, 이로한 - ELEVATOR (미공개곡) [힙플라디오 LIVE]",
+            "url": "https://www.youtube.com/watch?v=AXjacph_7n0"
+      },
+      {
+            "title": "릴러말즈 - 海底捞火锅 (Haidilao)",
+            "url": "https://www.youtube.com/watch?v=m8NLnZ5UP90&list=RDm8NLnZ5UP90&start_radio=1"
+      },
+      {
+            "title": "TOIL, Gist - 아무래도 (Feat. ZENE THE ZILLA)",
+            "url": "https://www.youtube.com/watch?v=JOYMkk4bq-M"
+      },
+      {
+            "title": "Kanaria - 취한 줄을 모르고",
+            "url": "https://youtu.be/nKLw94EXTg4?si=goDCqmET2c1v0qNG"
+      },
+      {
+            "title": "乃紫 - 東京依存性",
+            "url": "https://www.youtube.com/watch?v=FTY9penSTn4"
+      },
+      {
+            "title": "이츠 - 청록",
+            "url": "https://www.youtube.com/watch?v=9WPBI2hhmLM"
+      },
+      {
+            "title": "ATEEZ(에이티즈) - Adrenaline",
+            "url": "https://www.youtube.com/watch?v=vqkfEUqjl6Y&list=RDvqkfEUqjl6Y&start_radio=1"
+      },
+      {
+            "title": "(무)책임집합체 - 마사라다 (카사네 테토 SV)",
+            "url": "https://www.youtube.com/watch?v=c5_0NPftdlY&list=RDc5_0NPftdlY&start_radio=1"
+      },
+      {
+            "title": "망갤테스트",
+            "url": "https://www.youtube.com/watch?v=Dki31NRDw7g&list=RDDki31NRDw7g&start_radio=1"
+      },
+      {
+            "title": "아야츠노 유니 - CHEWING LUV",
+            "url": "https://music.youtube.com/watch?v=TDn37k6Ccw0&list=PLcCO_kwK7t036ZAhpAZ1TOJNAuDvTjmYo"
+      },
+      {
+            "title": "메이요 덴세츠(名誉伝説) - 루비를 달아라(ルビを振れ)",
+            "url": "https://youtu.be/MW_oTbUjhug?si=rtyPWOrLmS7pqwcj"
+      },
+      {
+            "title": "소유 (SoYou) X 매드클라운 (Mad Clown) - 착해 빠졌어 (Stupid in Love)",
+            "url": "https://youtu.be/rVJzgcYMdVs?si=Oihs6PY_Y5dOXmcA"
+      },
+      {
+            "title": "Royal 四四 - 할 것 Remix (with Chin, Uneducated Kid, Paul Blanco)",
+            "url": "https://www.youtube.com/shorts/iQNgHzMGaMA"
+      },
+      {
+            "title": "러블리즈 - cameo",
+            "url": "https://www.youtube.com/watch?v=Yxj0QTk4gko"
+      },
+      {
+            "title": "미쿠 - 새벽과 반딧불이",
+            "url": "https://www.youtube.com/watch?v=EpFxTXgElLA"
+      },
+      {
+            "title": "헬로비너스 - Romantic Love",
+            "url": "https://www.youtube.com/watch?v=PBNyE534qJ8"
+      },
+      {
+            "title": "J Rabbit - 요즘 너 말야",
+            "url": "https://www.youtube.com/watch?v=tL75qyvHXAs"
+      },
+      {
+            "title": "윤하(YounHa) - 염라(Karma)",
+            "url": "https://youtu.be/iq1XuC4R024?si=UZKNPQvPyKmILGjB"
+      },
+      {
+            "title": "Bohnes - Vicious",
+            "url": "https://www.youtube.com/watch?v=v2v0CKaLvuA"
+      },
+      {
+            "title": "Frank Ocean - White Ferrari",
+            "url": "https://www.youtube.com/watch?v=Dlz_XHeUUis"
+      },
+      {
+            "title": "shallm - 短夜の星",
+            "url": "https://www.youtube.com/watch?v=CVCK3ZKz0gI"
+      },
+      {
+            "title": "XG - something ain't right",
+            "url": "https://www.youtube.com/watch?v=a857W_sify8"
+      },
+      {
+            "title": "Clazziquai Project",
+            "url": "https://www.youtube.com/watch?v=oHH1JWRavmM"
+      },
+      {
+            "title": "San E(산이) - Rap Circus",
+            "url": "https://youtu.be/4noDcAptlhQ?si=D57xd8dmvai1k7iy"
+      },
+      {
+            "title": "안예은 - 창귀",
+            "url": "https://youtu.be/8UUDyQyuvwI?si=tCk6XA9148BhhIg6"
+      },
+      {
+            "title": "DJ AKI - Second First Date (feat. Ritha K)",
+            "url": "https://www.youtube.com/watch?v=mrIBMrag--U"
+      },
+      {
+            "title": "Chanmina - Never Grow Up",
+            "url": "https://www.youtube.com/watch?v=rDVzFy6Xcl8"
+      },
+      {
+            "title": "高瀬統也(feat. 野田愛実) - どうして",
+            "url": "https://www.youtube.com/watch?v=q6eH4a_X62Y"
+      },
+      {
+            "title": "DNCE - Toothbrush",
+            "url": "https://www.youtube.com/watch?v=-Z1u9hHXKRE"
+      },
+      {
+            "title": "Jakubi - Couch Potato",
+            "url": "https://www.youtube.com/watch?v=V_UpXASBJUY"
+      },
+      {
+            "title": "소울이터 ED3 Bakusou yumeuta",
+            "url": "https://www.youtube.com/watch?v=uhwBTxow4qc"
+      },
+      {
+            "title": "망상세 (妄想税)",
+            "url": "https://youtu.be/sWvZfwY8beg?si=ytwVWAyiXUKSDynV"
+      },
+      {
+            "title": "조원선 - 넌 쉽게 말했지만 feat. 윤상",
+            "url": "https://www.youtube.com/watch?v=hXOK-0utdKs"
+      },
+      {
+            "title": "창모 & 수퍼비 - 1lli Boy / Peace Up",
+            "url": "https://www.youtube.com/watch?v=yKtRbbR2uBA"
+      },
+      {
+            "title": "스카이민혁 (skyminhyuk) - 진실",
+            "url": "https://www.youtube.com/watch?v=VyQNGP618Zo"
+      },
+      {
+            "title": "E SENS - Gas (Feat. Jibin From Y2K92)",
+            "url": "https://youtu.be/Gj-pHxO2K4Y?si=1niR9yPDqUo6t4fC"
+      },
+      {
+            "title": "계절을 안고서",
+            "url": "https://www.youtube.com/watch?v=EDRlYyPfW1c"
+      },
+      {
+            "title": "I-DLE - Mono (feat. skaiwater)",
+            "url": "https://youtu.be/DYgE3SGPEqk?si=owPl9qP2KebEtQIu"
+      },
+      {
+            "title": "Ruth B. - Dandelions",
+            "url": "https://www.youtube.com/watch?v=8RihP_Wu-nA"
+      },
+      {
+            "title": "블랙넛 - 금요일밤",
+            "url": "https://www.youtube.com/watch?v=p3uKODqKtfg"
+      },
+      {
+            "title": "윤하 - People",
+            "url": "https://www.youtube.com/watch?v=0cEtX1Lv2Go"
+      },
+      {
+            "title": "KOKIA - I believe ～海の底から～",
+            "url": "https://www.youtube.com/watch?v=6GfR4DBeujg"
+      },
+      {
+            "title": "(여자)아이들 - 화",
+            "url": "https://youtu.be/heduzJKSKvk?si=Ro2B641mUmD2S1ow"
+      },
+      {
+            "title": "FAQ (Prod. Justy)",
+            "url": "https://www.youtube.com/watch?v=ZeMklgiLkcg"
+      },
+      {
+            "title": "ph-1 - Lights out(Feat. 장석훈)",
+            "url": "https://youtu.be/_0jDl_0BRic?si=nkl3n0lMNHhl_1kC"
+      },
+      {
+            "title": "Openside - I just wanted you",
+            "url": "https://www.youtube.com/watch?v=0f-414iJSWY"
+      },
+      {
+            "title": "SID Sound - Twilight",
+            "url": "https://youtu.be/FuIE7_OSSks?si=DRMW0w0Ea_YXgJRj"
+      },
+      {
+            "title": "한요한 - 호루라기(feat. nafla, CHANGMO, 스윙스)",
+            "url": "https://www.youtube.com/watch?v=6L9vz9Sq5uY&list=RD6L9vz9Sq5uY&start_radio=1"
+      },
+      {
+            "title": "무이이야 (육룡이 나르샤 OST)",
+            "url": "https://youtu.be/PBrn2iuW1Rg?si=wyN5600D9tk0hWhG"
+      },
+      {
+            "title": "SEVENTEEN -MAESTRO",
+            "url": "https://www.youtube.com/watch?v=eM-TmvV_G2o&list=RDeM-TmvV_G2o&start_radio=1"
+      },
+      {
+            "title": "우리는! 쓰레기 분리수거단-重音テト＆ずんだもん",
+            "url": "https://www.youtube.com/watch?v=OreUrf87EUE"
+      },
+      {
+            "title": "Mighty Mouth (마이티 마우스) - 나쁜놈(feat. Soya)",
+            "url": "https://www.youtube.com/watch?v=N3jqfRcW354"
+      },
+      {
+            "title": "nafla - 멀쩡해",
+            "url": "https://www.youtube.com/watch?v=tJ_kCKpWxhE&list=RDtJ_kCKpWxhE&start_radio=1"
+      },
+      {
+            "title": "Alec Benjamin - Older",
+            "url": "https://www.youtube.com/watch?v=hRhWQ1-w9ng"
+      },
+      {
+            "title": "DISH//(딧슈) - 고양이(猫, neko)",
+            "url": "https://www.youtube.com/watch?v=vGi6b7ISiPg"
+      },
+      {
+            "title": "The Quiett - glow forever",
+            "url": "https://youtube.com/playlist?list=OLAK5uy_lDyePXgPSO8urKsOEkpU7CwECmrE_bAlc&si=_OnxvMmVnsTMabnP"
+      },
+      {
+            "title": "One Republic - Sunshine",
+            "url": "https://www.youtube.com/watch?v=tmksUhshi90&list=RDtmksUhshi90&start_radio=1"
+      },
+      {
+            "title": "MAX - Checklist",
+            "url": "https://www.youtube.com/watch?v=HIdkZxAVndA&list=RDHIdkZxAVndA&start_radio=1"
+      },
+      {
+            "title": "Golden Willow (Eternal Return)",
+            "url": "https://youtu.be/VTx5HgfETwA?si=X7dfP9HSRgYP9rW-"
+      },
+      {
+            "title": "일락 - 편한 사람이 생겼어",
+            "url": "https://www.youtube.com/watch?v=LW3fwMi-AmI"
+      },
+      {
+            "title": "싸이 - 77학개론 ft. 리쌍, 김진표",
+            "url": "https://www.youtube.com/watch?v=uPGwH0Li2dc"
+      },
+      {
+            "title": "노동요 1시간",
+            "url": "https://youtu.be/uNEW_CzhpEc?si=WvEQ5jTbYed0ra3m"
+      },
+      {
+            "title": "이터널 월드 (cover. bianca)",
+            "url": "https://youtu.be/zF3PVpElPAg?si=TgDPTyWvOfsMgcVC"
+      },
+      {
+            "title": "센티멘탈 크라이시스",
+            "url": "https://www.youtube.com/watch?v=VVe064mDOME"
+      },
+      {
+            "title": "Quiana - Moon without The Stars",
+            "url": "https://www.youtube.com/watch?v=psteEBmCPMo"
+      },
+      {
+            "title": "みきとP - 『 少女レイ 』",
+            "url": "https://www.youtube.com/watch?v=JW3N-HvU0MA"
+      },
+      {
+            "title": "Rabpit - Story",
+            "url": "https://www.youtube.com/watch?v=-07kc2D1r5Y"
+      },
+      {
+            "title": "조pd(ZoPD) - 친구여 (Feat. 인순이) [가사/Lyrics]",
+            "url": "https://www.youtube.com/watch?v=K9muFrREepg"
+      },
+      {
+            "title": "Yunomi - 젤리 피쉬 (feat. 롤러 여자)",
+            "url": "https://www.youtube.com/watch?v=LtrB_8CejUA&list=RDLtrB_8CejUA&index=1"
+      },
+      {
+            "title": "Potty Monkey (포티몽키) - 남자니까 (Official Visualizer)",
+            "url": "https://www.youtube.com/watch?v=pkK3NLenhZk"
+      },
+      {
+            "title": "조이 (JOY) - 여우야",
+            "url": "https://www.youtube.com/watch?v=IZL2svSRsTo"
+      },
+      {
+            "title": "아이묭 - 당신해부순애가~죽어~ (貴方解剖純愛歌 〜死ね〜)",
+            "url": "https://www.youtube.com/watch?v=dVPbMoPZ6Hk"
+      },
+      {
+            "title": "ㅇㅈㄹ-허클베리피 (feat. Giriboy)",
+            "url": "https://www.youtube.com/watch?v=kHX-y5v1kOs&list=RDkHX-y5v1kOs&start_radio=1"
+      },
+      {
+            "title": "Miiro 「계절범죄」 feat. 새빛",
+            "url": "https://www.youtube.com/watch?v=rWbOrlbhens&list=RDrWbOrlbhens&start_radio=1"
+      },
+      {
+            "title": "심규선 - 아라리",
+            "url": "https://youtu.be/hBrro5k-tzI?si=pEYnd4BoPYgqQE63"
+      },
+      {
+            "title": "supercell - My Dearest",
+            "url": "https://www.youtube.com/watch?v=a6nmtJAC4NM&list=RDa6nmtJAC4NM&start_radio=1"
+      },
+      {
+            "title": "SINKING DOWN WITH U - 빈첸",
+            "url": "https://www.youtube.com/watch?v=5OIMAi3p2kI&list=RD5OIMAi3p2kI&start_radio=1"
+      },
+      {
+            "title": "サイクルヒット - KASAI HARCORES",
+            "url": "https://www.youtube.com/watch?v=mcIX5ps6RaA&list=RDmcIX5ps6RaA&start_radio=1"
+      },
+      {
+            "title": "Blessing world edition - many artists",
+            "url": "https://www.youtube.com/watch?v=6QhwWghC9Ec&list=RD6QhwWghC9Ec&start_radio=1"
+      },
+      {
+            "title": "Confetti - Dear God",
+            "url": "https://www.youtube.com/watch?v=N1sLNQwCrMo"
+      },
+      {
+            "title": "絶頂讃歌 - Wanuka",
+            "url": "https://www.youtube.com/watch?v=pLBX9vdrtn4&list=RDpLBX9vdrtn4&start_radio=1"
+      },
+      {
+            "title": "뚝딱 Freestyle - Sik-K, BIG Naughty, Woodie Gochild, HAON, TRADE L",
+            "url": "https://www.youtube.com/watch?v=S2GLHQhcYfA&list=RDS2GLHQhcYfA&start_radio=1"
+      },
+      {
+            "title": "GroovyRoom - 'FASHO (Feat. pH-1, HAON, TRADE L, Woodie Gochild, BIG Naughty, Sik-K, 박재범, lIlBOI)'",
+            "url": "https://www.youtube.com/watch?v=odDxJliW2Fg&list=RDodDxJliW2Fg&index=1"
+      }
+];
+
+    const STORAGE_KEY = "song_worldcup_last_winner_v2";
+
+    const roundSelect = document.getElementById("roundSelect");
+    const restartBtn = document.getElementById("restartBtn");
+    const winnerRestartBtn = document.getElementById("winnerRestartBtn");
+    const historyBtn = document.getElementById("historyBtn");
+    const historyDialog = document.getElementById("historyDialog");
+    const closeHistoryBtn = document.getElementById("closeHistoryBtn");
+    const historyContent = document.getElementById("historyContent");
+
+    const arenaEl = document.getElementById("arena");
+    const winnerPanelEl = document.getElementById("winnerPanel");
+    const roundLabelEl = document.getElementById("roundLabel");
+    const matchLabelEl = document.getElementById("matchLabel");
+    const progressTextEl = document.getElementById("progressText");
+    const progressFillEl = document.getElementById("progressFill");
+    const lastWinnerHintEl = document.getElementById("lastWinnerHint");
+
+    let state = {
+      roundSize: 64,
+      currentPool: [],
+      nextPool: [],
+      matchIndex: 0,
+      history: [],
+      playerMode: { left: "nocookie", right: "nocookie", winner: "nocookie" }
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function extractYouTubeInfo(url) {
+      try {
+        const u = new URL(url);
+        const listId = u.searchParams.get("list");
+        if (u.pathname === "/playlist" && listId) {
+          return { videoId: null, listId, isPlaylistOnly: true };
+        }
+        let videoId = null;
+        if (u.hostname.includes("youtu.be")) {
+          videoId = u.pathname.replace(/^\/+/, "").split("/")[0] || null;
+        } else if (u.pathname.startsWith("/shorts/")) {
+          videoId = u.pathname.split("/shorts/")[1]?.split("/")[0] || null;
+        } else if (u.searchParams.get("v")) {
+          videoId = u.searchParams.get("v");
+        }
+        if (videoId && !/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
+          videoId = null;
+        }
+        return { videoId, listId, isPlaylistOnly: false };
+      } catch (_) {
+        return { videoId: null, listId: null, isPlaylistOnly: false };
+      }
+    }
+
+    function buildEmbedUrl(videoId, mode) {
+      const host = mode === "standard"
+        ? "https://www.youtube.com"
+        : "https://www.youtube-nocookie.com";
+      const params = new URLSearchParams({
+        autoplay: "1",
+        rel: "0",
+        playsinline: "1"
+      });
+      return `${host}/embed/${videoId}?${params.toString()}`;
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function renderFallback(container, song, message) {
+      container.innerHTML = `
+        <div class="fallback-box">
+          <div>${escapeHtml(message)}</div>
+          <a class="ext-link" href="${escapeHtml(song.url)}" target="_blank" rel="noopener noreferrer">YouTube에서 열기</a>
+        </div>
+      `;
+    }
+
+    function mountIframe(container, song, videoId, mode) {
+      container.innerHTML = "";
+      const iframe = document.createElement("iframe");
+      iframe.src = buildEmbedUrl(videoId, mode);
+      iframe.title = song.title;
+      iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      iframe.allowFullscreen = true;
+      iframe.addEventListener("error", () => {
+        renderFallback(container, song, "임베드 로드에 실패했습니다. 새 탭에서 열어주세요.");
+      });
+      container.appendChild(iframe);
+    }
+
+    function renderPlayer(container, song, slot, autoStart = false) {
+      const { videoId, isPlaylistOnly } = extractYouTubeInfo(song.url);
+      if (isPlaylistOnly || !videoId) {
+        renderFallback(container, song, "재생목록/특수 링크라 새 탭 열기를 사용하세요.");
+        return;
+      }
+
+      const mode = state.playerMode[slot] || "nocookie";
+      if (autoStart) {
+        mountIframe(container, song, videoId, mode);
+        return;
+      }
+
+      const thumbUrl = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+      container.innerHTML = `
+        <div class="thumb-layer" role="button" tabindex="0" aria-label="${escapeHtml(song.title)} 재생">
+          <img src="${thumbUrl}" alt="${escapeHtml(song.title)}" loading="lazy" />
+          <div class="play-overlay">
+            <div class="play-circle">▶</div>
+            <div class="play-caption">클릭해 미리듣기 (${mode === "standard" ? "표준" : "노쿠키"})</div>
+          </div>
+        </div>
+      `;
+
+      const layer = container.querySelector(".thumb-layer");
+      const startPlay = () => mountIframe(container, song, videoId, state.playerMode[slot] || "nocookie");
+      layer.addEventListener("click", startPlay);
+      layer.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          startPlay();
+        }
+      });
+    }
+
+    function togglePlayerMode(slot, container, song) {
+      state.playerMode[slot] = state.playerMode[slot] === "nocookie" ? "standard" : "nocookie";
+      renderPlayer(container, song, slot, true);
+    }
+
+    function getRoundName(size) {
+      return size === 2 ? "결승" : `${size}강`;
+    }
+
+    function startTournament() {
+      const requestedSize = Number(roundSelect.value);
+      const pool = shuffle(SONGS).slice(0, Math.min(requestedSize, SONGS.length));
+
+      state = {
+        roundSize: pool.length,
+        currentPool: pool,
+        nextPool: [],
+        matchIndex: 0,
+        history: [],
+        playerMode: { left: "nocookie", right: "nocookie", winner: "nocookie" }
+      };
+
+      winnerPanelEl.classList.remove("active");
+      arenaEl.style.display = "grid";
+      advanceAutoByesIfNeeded();
+      renderMatch();
+    }
+
+    function advanceAutoByesIfNeeded() {
+      while (state.matchIndex < state.currentPool.length) {
+        const a = state.currentPool[state.matchIndex];
+        const b = state.currentPool[state.matchIndex + 1];
+        if (!b) {
+          state.nextPool.push(a);
+          state.matchIndex += 2;
+        } else {
+          break;
+        }
+      }
+    }
+
+    function renderMatch() {
+      advanceAutoByesIfNeeded();
+
+      if (state.currentPool.length === 1) {
+        showWinner(state.currentPool[0]);
+        return;
+      }
+
+      if (state.matchIndex >= state.currentPool.length) {
+        state.currentPool = state.nextPool;
+        state.nextPool = [];
+        state.matchIndex = 0;
+        state.roundSize = state.currentPool.length;
+        state.playerMode.left = "nocookie";
+        state.playerMode.right = "nocookie";
+        renderMatch();
+        return;
+      }
+
+      const left = state.currentPool[state.matchIndex];
+      const right = state.currentPool[state.matchIndex + 1];
+      const totalMatches = Math.ceil(state.currentPool.length / 2);
+      const currentMatchNum = Math.floor(state.matchIndex / 2) + 1;
+
+      roundLabelEl.textContent = getRoundName(state.currentPool.length);
+      matchLabelEl.textContent = `매치 ${currentMatchNum} / ${totalMatches}`;
+
+      const pct = Math.round(((currentMatchNum - 1) / totalMatches) * 100);
+      progressTextEl.textContent = `${pct}%`;
+      progressFillEl.style.width = `${pct}%`;
+
+      document.getElementById("titleLeft").textContent = left.title;
+      document.getElementById("titleRight").textContent = right.title;
+      document.getElementById("linkLeft").href = left.url;
+      document.getElementById("linkRight").href = right.url;
+
+      const playerLeft = document.getElementById("playerLeft");
+      const playerRight = document.getElementById("playerRight");
+      renderPlayer(playerLeft, left, "left", false);
+      renderPlayer(playerRight, right, "right", false);
+
+      document.getElementById("retryLeft").onclick = () => togglePlayerMode("left", playerLeft, left);
+      document.getElementById("retryRight").onclick = () => togglePlayerMode("right", playerRight, right);
+    }
+
+    function pick(side) {
+      const left = state.currentPool[state.matchIndex];
+      const right = state.currentPool[state.matchIndex + 1];
+      if (!left || !right) return;
+
+      const winner = side === "left" ? left : right;
+      const loser = side === "left" ? right : left;
+
+      state.history.push({
+        round: getRoundName(state.currentPool.length),
+        winner: winner.title,
+        loser: loser.title
+      });
+
+      state.nextPool.push(winner);
+      state.matchIndex += 2;
+      state.playerMode.left = "nocookie";
+      state.playerMode.right = "nocookie";
+      renderMatch();
+    }
+
+    function showWinner(winner) {
+      arenaEl.style.display = "none";
+      winnerPanelEl.classList.add("active");
+      progressTextEl.textContent = "100%";
+      progressFillEl.style.width = "100%";
+      roundLabelEl.textContent = "완료";
+      matchLabelEl.textContent = "우승 결정";
+
+      document.getElementById("winnerTitle").textContent = winner.title;
+      document.getElementById("winnerLink").href = winner.url;
+      renderPlayer(document.getElementById("winnerPlayer"), winner, "winner", false);
+
+      const record = {
+        title: winner.title,
+        date: new Date().toLocaleString("ko-KR")
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
+      renderLastWinnerHint();
+    }
+
+    function renderLastWinnerHint() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        lastWinnerHintEl.textContent = `최근 우승곡: ${parsed.title} (${parsed.date})`;
+      } catch (_) {}
+    }
+
+    function openHistory() {
+      if (state.history.length === 0) {
+        historyContent.innerHTML = `<p style="color:var(--muted);">아직 진행된 대진이 없습니다.</p>`;
+      } else {
+        const grouped = new Map();
+        for (const item of state.history) {
+          if (!grouped.has(item.round)) grouped.set(item.round, []);
+          grouped.get(item.round).push(item);
+        }
+        let html = "";
+        for (const [round, items] of grouped.entries()) {
+          html += `<div class="history-round"><h4>${escapeHtml(round)}</h4>`;
+          for (const it of items) {
+            html += `<div class="history-item"><strong>승:</strong> ${escapeHtml(it.winner)} <span style="color:var(--muted);">vs ${escapeHtml(it.loser)}</span></div>`;
+          }
+          html += `</div>`;
+        }
+        historyContent.innerHTML = html;
+      }
+      historyDialog.showModal();
+    }
+
+    document.getElementById("pickLeft").addEventListener("click", () => pick("left"));
+    document.getElementById("pickRight").addEventListener("click", () => pick("right"));
+    restartBtn.addEventListener("click", startTournament);
+    winnerRestartBtn.addEventListener("click", startTournament);
+    roundSelect.addEventListener("change", startTournament);
+    historyBtn.addEventListener("click", openHistory);
+    closeHistoryBtn.addEventListener("click", () => historyDialog.close());
+
+    window.addEventListener("keydown", (e) => {
+      if (historyDialog.open) return;
+      if (e.key === "1") pick("left");
+      else if (e.key === "2") pick("right");
+      else if (e.key.toLowerCase() === "r") startTournament();
+    });
+
+    renderLastWinnerHint();
+    startTournament();
+  </script>
+</body>
+</html>
